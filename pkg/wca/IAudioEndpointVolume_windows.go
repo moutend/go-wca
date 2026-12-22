@@ -11,8 +11,18 @@ import (
 	"github.com/go-ole/go-ole"
 )
 
-func aevRegisterControlChangeNotify() (err error) {
-	return ole.NewError(ole.E_NOTIMPL)
+func aevRegisterControlChangeNotify(aev *IAudioEndpointVolume, aevc *IAudioEndpointVolumeCallback) (err error) {
+	hr, _, _ := syscall.SyscallN(
+		aev.VTable().RegisterControlChangeNotify,
+		uintptr(unsafe.Pointer(aev)),
+		uintptr(unsafe.Pointer(aevc)),
+	)
+
+	if hr != 0 {
+		err = ole.NewError(hr)
+	}
+
+	return
 }
 
 func aevUnregisterControlChangeNotify() (err error) {
